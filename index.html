@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dara.FX</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+
+<script src="https://s3.tradingview.com/tv.js"></script>
+</head>
+<body>
+
+<div class="app-container">
+
+    <!-- Top Bar -->
+    <header class="top-bar">
+        <div class="logo">Dara.FX</div>
+        <div class="live-users">
+            <span id="userCount">0 online</span>
+        </div>
+    </header>
+
+    <!-- Chart -->
+    <main class="chart-section">
+        <div id="tradingview_chart"></div>
+    </main>
+
+    <!-- Symbols -->
+    <section class="symbol-scroll">
+        <div onclick="setActive(this,'FX:EURUSD')" class="symbol">EURUSD</div>
+        <div onclick="setActive(this,'FX:GBPUSD')" class="symbol">GBPUSD</div>
+        <div onclick="setActive(this,'FX:USDJPY')" class="symbol">USDJPY</div>
+        <div onclick="setActive(this,'OANDA:XAUUSD')" class="symbol active">XAUUSD</div>
+        <div onclick="setActive(this,'FX:AUDUSD')" class="symbol">AUDUSD</div>
+    </section>
+
+    <!-- Bottom Nav -->
+    <nav class="bottom-nav">
+        <div class="nav-item active">Chart</div>
+        <div class="nav-item">Markets</div>
+        <div class="nav-item">Trade</div>
+        <div class="nav-item">Profile</div>
+    </nav>
+
+</div>
+
+<!-- Firebase + Users Online -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+import { getDatabase, ref, onValue, set, onDisconnect, serverTimestamp } 
+from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT.firebaseapp.com",
+  databaseURL: "https://YOUR_PROJECT-default-rtdb.firebaseio.com",
+  projectId: "YOUR_PROJECT",
+  storageBucket: "YOUR_PROJECT.appspot.com",
+  messagingSenderId: "XXXX",
+  appId: "XXXX"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+const userId = Math.random().toString(36).substring(2);
+const userRef = ref(db, 'onlineUsers/' + userId);
+
+set(userRef, {
+  online: true,
+  timestamp: serverTimestamp()
+});
+
+onDisconnect(userRef).remove();
+
+const usersRef = ref(db, 'onlineUsers');
+onValue(usersRef, (snapshot) => {
+  const count = snapshot.size || snapshot.numChildren();
+  document.getElementById("userCount").innerText = count + " online";
+});
+</script>
+
+<script src="script.js"></script>
+</body>
+</html>
